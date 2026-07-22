@@ -1,66 +1,20 @@
 import { useState } from 'react'
 import './App.css'
 
-function SizeButtons() {
+const MIN_FONT_SIZE = 12;
+const MAX_FONT_SIZE = 72;
+const LANGUAGES = ['English', 'Spanish', 'Haitian Creole', 'Portuguese', 'French', 'Japanese'];
+
+function SizeButtons({ increaseFontSize, decreaseFontSize }) {
   return (
     <div>
-      <button>+</button>
-      <button>-</button>
+      <button onClick={increaseFontSize}>+</button>
+      <button onClick={decreaseFontSize}>-</button>
     </div>
   );
 };
 
-function GreetingDisplay() {
-  const [isClicked, setIsClicked] = useState(false);
-
-  const handleClick = () => {
-    setIsClicked((isClicked) => !isClicked)
-  }
-
-  return (
-    <div>
-      <h2>Good Morning</h2>
-    </div>
-  );
-};
-
-function LanguageButtons() {
-  const [activeLanguage, setActiveLanguage] = useState('English');
-
-  return (
-    <div>
-      <button style={{ backgroundColor: activeLanguage === 'English' ? 'grey' : null }} onClick={() => setActiveLanguage('English')}>English</button>
-      <button style={{ backgroundColor: activeLanguage === 'Spanish' ? 'grey' : null }} onClick={() => setActiveLanguage('Spanish')}>Spanish</button>
-      <button style={{ backgroundColor: activeLanguage === 'Haitian Creole' ? 'grey' : null }} onClick={() => setActiveLanguage('Haitian Creole')}>Haitian Creole</button>
-      <button style={{ backgroundColor: activeLanguage === 'Portuguese' ? 'grey' : null }} onClick={() => setActiveLanguage('Portuguese')}>Portuguese</button>
-      <button style={{ backgroundColor: activeLanguage === 'French' ? 'grey' : null }} onClick={() => setActiveLanguage('French')}>French</button>
-      <button style={{ backgroundColor: activeLanguage === 'Japanese' ? 'grey' : null }} onClick={() => setActiveLanguage('Japanese')}>Japanese</button>
-    </div>
-  );
-};
-
-function ThemeToggle() {
-  return (
-    <div>
-      <button>Switch to Dark Mode</button>
-    </div>
-  );
-};
-
-function ClickHistory() {
-  return (
-    <div>
-      <h3>History</h3>
-      <ul>
-        <li>English</li>
-      </ul>
-      <button>Clear History</button>
-    </div>
-  );
-};
-
-function App() {
-  
+function GreetingDisplay({ language, fontSize, textColor }) {
   const greetings = {
     English: 'Good Morning',
     Spanish: 'Buenos Días',
@@ -69,14 +23,87 @@ function App() {
     'Haitian Creole': 'Bonjou',
     Japanese: 'おはようございます'
   }
+  return (
+    <div>
+      <h2 style={{ fontSize: `${fontSize}px`, color: textColor }}>{greetings[language]}</h2>
+    </div>
+  );
+};
+
+function LanguageButtons({ activeLanguage, setActiveLanguage, addToHistory }) {
+
+  function handleClick(language) {
+    setActiveLanguage(language);
+    addToHistory(language);
+  }
 
   return (
     <div>
-      <ThemeToggle />
-      <SizeButtons />
-      <GreetingDisplay />
-      <LanguageButtons />
-      <ClickHistory />
+      {LANGUAGES.map((language) => (
+        <button
+          key={language}
+          style={{ backgroundColor: activeLanguage === language ? 'grey' : null }}
+          onClick={() => handleClick(language)}
+        >
+          {language}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+function ThemeToggle({ isDarkMode, setIsDarkMode }) {
+  return (
+    <div>
+      <button onClick={() => setIsDarkMode(!isDarkMode)}>
+        {isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+      </button>
+    </div>
+  );
+};
+
+function ClickHistory({ history, clearHistory }) {
+  return (
+    <div>
+      <h3>History</h3>
+      {history.length === 0 ? <p>History appears here.</p> : history.map((language, index) => <p key={index}>{language}</p>)}
+      <button onClick={clearHistory}>Clear History</button>
+    </div>
+  );
+};
+
+function App() {
+  const [activeLanguage, setActiveLanguage] = useState('English');
+  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [fontSize, setFontSize] = useState(32);
+  const [history, setHistory] = useState([]);
+
+  function increaseFontSize() {
+    setFontSize((prev) => Math.min(prev + 4, MAX_FONT_SIZE));
+  }
+
+  function decreaseFontSize() {
+    setFontSize((prev) => Math.max(prev - 4, MIN_FONT_SIZE));
+  }
+
+  function addToHistory(language) {
+    setHistory((prev) => [language, ...prev].slice(0, 5));
+  }
+
+  function clearHistory() {
+    setHistory([]);
+  }
+
+  const backgroundColor = isDarkMode ? 'black' : 'white';
+  const textColor = isDarkMode ? 'white' : 'black';
+
+  return (
+    <div style={{ backgroundColor, color: textColor, minHeight: '100vh' }}>
+      <ThemeToggle isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
+      <SizeButtons increaseFontSize={increaseFontSize} decreaseFontSize={decreaseFontSize} />
+      <GreetingDisplay language={activeLanguage} fontSize={fontSize} textColor={textColor} />
+      <LanguageButtons activeLanguage={activeLanguage} setActiveLanguage={setActiveLanguage} addToHistory={addToHistory} />
+      <ClickHistory history={history} clearHistory={clearHistory} />
     </div>
   );
 };
